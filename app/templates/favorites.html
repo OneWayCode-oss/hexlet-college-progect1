@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Избранное{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">❤️ Мои избранные рецепты</h2>
+
+        {% if recipes %}
+            <div class="row">
+                {% for recipe in recipes %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ recipe.name }}</h5>
+                            <p class="card-text small text-muted">{{ recipe.description }}</p>
+                            
+                            <div class="recipe-info mb-3">
+                                <small class="d-block">
+                                    <strong>⏱️ Время:</strong> {{ recipe.time_minutes }} мин
+                                </small>
+                                <small class="d-block">
+                                    <strong>📊 Сложность:</strong> 
+                                    {% if recipe.difficulty == 'Easy' %}
+                                        <span class="badge bg-success">Легко</span>
+                                    {% elif recipe.difficulty == 'Medium' %}
+                                        <span class="badge bg-warning">Средне</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Сложно</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+
+                            <details class="mb-3">
+                                <summary class="cursor-pointer small fw-bold">Ингредиенты</summary>
+                                <ul class="small mt-2 mb-0">
+                                    {% for ingredient in recipe.ingredients_list %}
+                                        <li>{{ ingredient }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+
+                            <details class="mb-3">
+                                <summary class="cursor-pointer small fw-bold">Инструкции</summary>
+                                <div class="small mt-2 mb-0" style="white-space: pre-wrap;">{{ recipe.instructions }}</div>
+                            </details>
+
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}" class="btn btn-sm btn-info">
+                                    👁️ Просмотр
+                                </a>
+                                <form method="POST" action="{{ url_for('main.remove_favorite', recipe_id=recipe.id) }}" style="margin: 0;">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                        ❌ Удалить из избранного
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <h5 class="alert-heading">Избранные рецепты не найдены</h5>
+                <p>Вы пока не добавили ни один рецепт в избранное. 
+                   <a href="{{ url_for('main.index') }}">Вернитесь на главную</a> и найдите интересующие вас рецепты!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

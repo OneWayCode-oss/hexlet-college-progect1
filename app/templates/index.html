@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6">
+                <div class="hero-copy">
+                    <span class="eyebrow">Умный кулинарный помощник</span>
+                    <h1>Подберите рецепт из того, что уже есть дома</h1>
+                    <p class="hero-description text-muted">Введи продукты, которые есть под рукой, и мы подберём блюда, которые получится приготовить быстро и вкусно.</p>
+
+                    <div class="hero-features mt-4">
+                        <span class="feature-pill">Быстрое решение</span>
+                        <span class="feature-pill">Умные подсказки</span>
+                        <span class="feature-pill">Результаты за секунды</span>
+                    </div>
+
+                    <div class="hero-note mt-4">
+                        <strong>Совет:</strong> добавь 2–5 ингредиентов для лучших результатов.
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-card card-glass shadow-sm p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <span class="eyebrow small text-primary">Начать легко</span>
+                            <h2 class="h4 mt-2 mb-1">Скажи, что есть в холодильнике</h2>
+                            <p class="text-muted small mb-0">Вводи продукты через запятую или выбирай быстрые теги.</p>
+                        </div>
+                        <div class="badge bg-success text-white py-2 px-3 shadow-sm">Food-tech</div>
+                    </div>
+
+                    <!-- <p1 class="admin">{%}</p1> -->
+
+                    <form method="POST" novalidate class="ingredient-form">
+                        {{ form.hidden_tag() }}
+                        {{ form.ingredients(class="form-control d-none", id="ingredients-hidden") }}
+
+                        <div class="form-floating input-card mb-3">
+                            <input id="ingredient-entry" type="text" class="form-control input-primary" placeholder="помидоры, яйца, сыр" autocomplete="off">
+                            <label for="ingredient-entry">Введите ингредиент</label>
+                            <span class="input-icon">🥗</span>
+                        </div>
+
+                        <div id="ingredient-chips" class="ingredient-chip-list mb-3"></div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="small text-muted">Популярные ингредиенты</div>
+                                <div class="small text-success">Нажми, чтобы добавить</div>
+                            </div>
+                            <div class="quick-chip-list" id="quick-ingredient-chips">
+                                <button type="button" class="quick-chip">яйца</button>
+                                <button type="button" class="quick-chip">помидоры</button>
+                                <button type="button" class="quick-chip">сыр</button>
+                                <button type="button" class="quick-chip">курица</button>
+                                <button type="button" class="quick-chip">картофель</button>
+                                <button type="button" class="quick-chip">лук</button>
+                                <button type="button" class="quick-chip">молоко</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">Подобрать блюда</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container pb-5">
+    {% if ai_hint %}
+    <div class="card card-glass shadow-sm mb-4 p-4 animate-fade-up">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h3 class="h5 mb-2">🤖 AI-подсказка</h3>
+                <p class="mb-0 text-muted">{{ ai_hint }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if recommendations is not none %}
+    <div class="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 mb-4">
+        <div>
+            <h2 class="mb-2">Результаты</h2>
+            <p class="text-muted mb-0">Рецепты, которые лучше всего подходят под твой набор продуктов.</p>
+        </div>
+        {% if recommendations|length > 0 %}
+        <div class="badge badge-pill badge-soft">Найдено {{ recommendations|length }} рецептов</div>
+        {% endif %}
+    </div>
+
+    {% if recommendations|length == 0 %}
+    <div class="card card-glass border-0 shadow-sm p-4 animate-fade-up">
+        <h5 class="mb-3">Ничего не найдено</h5>
+        <p class="text-muted mb-0">Попробуй добавить больше ингредиентов или изменить набор продуктов.</p>
+    </div>
+    {% else %}
+    <div class="row gy-4">
+        {% for recipe in recommendations %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card recipe-card shadow-sm overflow-hidden animate-fade-up">
+                <div class="recipe-card-top"></div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="h5 mb-1">{{ recipe.name }}</h3>
+                            <p class="small text-muted mb-0">{{ recipe.description }}</p>
+                        </div>
+                        <span class="badge bg-success">{{ recipe.match_percentage }}%</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="recipe-tag">⏱ {{ recipe.time_minutes }} мин</span>
+                        <span class="recipe-tag">{{ 'Легко' if recipe.difficulty == 'Easy' else 'Средне' if recipe.difficulty == 'Medium' else 'Сложно' }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for ingredient in recipe.ingredients[:4] %}
+                            <span class="tag-chip">{{ ingredient }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <a href="{{ url_for('main.recipe_detail', recipe_id=recipe.id) }}" class="btn btn-sm btn-outline-primary">Открыть рецепт</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="card card-glass border-0 shadow-sm p-4 animate-fade-up">
+        <h5 class="mb-3">Как начать</h5>
+        <ul class="list-unstyled text-muted mb-0">
+            <li>• Введи ингредиенты, которые есть у тебя дома.</li>
+            <li>• Нажми «Подобрать блюда».</li>
+            <li>• Получи вкусные идеи и открой рецепт.</li>
+        </ul>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

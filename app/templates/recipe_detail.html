@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title mb-3">{{ recipe.name }}</h2>
+                <p class="card-text text-muted mb-4">{{ recipe.description }}</p>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="recipe-info">
+                            <h5>ℹ️ Информация</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>⏱️ Время приготовления:</strong> {{ recipe.time_minutes }} минут</li>
+                                <li>
+                                    <strong>📊 Сложность:</strong>
+                                    {% if recipe.difficulty == 'Easy' %}
+                                        <span class="badge bg-success">Легко</span>
+                                    {% elif recipe.difficulty == 'Medium' %}
+                                        <span class="badge bg-warning">Средне</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Сложно</span>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" 
+                              action="{% if is_favorite %}{{ url_for('main.remove_favorite', recipe_id=recipe.id) }}{% else %}{{ url_for('main.add_favorite', recipe_id=recipe.id) }}{% endif %}">
+                            <button type="submit" class="btn btn-lg w-100 {% if is_favorite %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                                {% if is_favorite %}❌ Удалить из избранного{% else %}❤️ Добавить в избранное{% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-4">
+                    <h5>🥬 Ингредиенты</h5>
+                    <ul>
+                        {% for ingredient in recipe.ingredients_list %}
+                            <li>{{ ingredient }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="mb-4">
+                    <h5>👨‍🍳 Инструкции по приготовлению</h5>
+                    <p style="white-space: pre-wrap;">{{ recipe.instructions }}</p>
+                </div>
+
+                <hr>
+
+                <a href="{{ url_for('main.index') }}" class="btn btn-secondary">← Вернуться к рецептам</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
